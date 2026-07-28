@@ -7,7 +7,7 @@
 | Step | 내용 | 상태 |
 |------|------|------|
 | 1 | 프로젝트 셋업 (Next/TS/Tailwind/shadcn/Supabase 연결) | ✅ |
-| 2 | Supabase 스키마/RLS 마이그레이션 | ⏳ |
+| 2 | Supabase 스키마/RLS 마이그레이션 | ✅ |
 | 3 | Auth (이메일 + 카카오) | ⏳ |
 | 4 | Realtime 추상화 | ⏳ |
 | 5–11 | IVS · 채팅 · 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
@@ -53,6 +53,29 @@ pnpm typecheck
 | `NEXT_PUBLIC_TOSS_CLIENT_KEY` / `TOSS_SECRET_KEY` | 결제 위젯 · 승인 · 웹훅 |
 
 Step 1에서는 Supabase 키가 없어도 홈/로그인/스튜디오 셸이 렌더됩니다. API·Auth는 키가 필요합니다.
+
+## 데이터베이스 (Step 2)
+
+마이그레이션: `supabase/migrations/`
+
+```bash
+# Docker 필요
+pnpm db:start
+pnpm db:reset          # 마이그레이션 + seed 적용
+pnpm db:types          # 로컬 DB에서 타입 재생성 (database.generated.ts)
+pnpm db:status
+```
+
+원격 Supabase에 적용:
+
+```bash
+pnpm dlx supabase link --project-ref <project-ref>
+pnpm dlx supabase db push
+```
+
+주요 테이블: `profiles`, `broadcasts`, `products`, `broadcast_products`, `chat_messages`, `hearts`, `broadcast_bans`, `carts`, `cart_items`, `orders`, `order_items`  
+RPC: `apply_heart_batch`, `decrement_product_stock`  
+호스트 전용 스트림키 뷰: `broadcast_host_credentials`
 
 ## 아키텍처 (목표)
 

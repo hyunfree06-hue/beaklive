@@ -23,3 +23,21 @@ Rational defaults chosen while building. Update as decisions change.
 ## Out of scope for step 1
 
 - Schema/RLS, Auth UI, Realtime, IVS, payments, studio — later steps.
+
+## 2026-07-29 — Step 2: Schema + RLS
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Broadcast status enum | `idle` / `live` / `ended` | Maps to 대기/라이브/종료; `idle` clearer than `waiting` for pre-go-live |
+| Money / stock types | `integer` (KRW won, whole units) | Toss amounts are integers; avoids float rounding |
+| Hearts | `hearts` batch rows + `broadcasts.heart_count` counter + `apply_heart_batch()` RPC | Spec “집계용 배칭”; atomic counter for UI without scanning |
+| Stream key exposure | Column revoke + `broadcast_host_credentials` security_invoker view | Prevents anon/viewer SELECT of ingest secrets while host can read own |
+| Extra table | `broadcast_bans` | Spec ban 처리; not listed explicitly but required for moderation |
+| Product soft flag | `products.is_active` | Hide without deleting order history FKs |
+| One active banner | Partial unique index on `broadcast_products(broadcast_id) WHERE is_active_banner` | Enforces single “현재 설명 중 상품” |
+| One pinned question | Partial unique index on pinned chat messages | Matches viewer top pin UX |
+| Profile bootstrap | `auth.users` trigger creates `profiles` + empty `carts` | Cart persists across broadcasts per user |
+| Stock RPC | `decrement_product_stock` security definer, grant to `service_role` only | Webhook path only; prevents client oversell |
+| Types source | Hand-written `lib/types/database.ts` + `pnpm db:types` for regeneration | Works without linked remote; regenerate against local after `db:reset` |
+| Storage | Public buckets `avatars`, `product-thumbnails`; path prefix = `auth.uid()` | Simple RLS folder ownership |
+| Realtime publication | Add `chat_messages`, `broadcast_products`, `broadcasts` | Fallback/postgres changes; primary path remains Broadcast (step 4) |

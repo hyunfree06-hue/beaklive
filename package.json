@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:start": "pnpm dlx supabase start",
+    "db:stop": "pnpm dlx supabase stop",
+    "db:reset": "pnpm dlx supabase db reset",
+    "db:status": "pnpm dlx supabase status",
+    "db:types": "pnpm dlx supabase gen types typescript --local > lib/types/database.generated.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.2.6",
