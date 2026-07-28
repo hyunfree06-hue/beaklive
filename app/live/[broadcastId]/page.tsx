@@ -21,7 +21,7 @@ export default async function LivePage({ params }: LivePageProps) {
   const { data: broadcast } = await supabase
     .from("broadcasts")
     .select(
-      "id, title, status, playback_url, host_id, started_at, ended_at, heart_count",
+      "id, title, status, playback_url, host_id, started_at, ended_at, heart_count, stage_arn",
     )
     .eq("id", params.broadcastId)
     .maybeSingle();
@@ -111,6 +111,7 @@ export default async function LivePage({ params }: LivePageProps) {
       initialMessages={initialMessages}
       initialQuestions={initialQuestions}
       initialBannerProduct={initialBannerProduct}
+      stageAvailable={Boolean(broadcast.stage_arn)}
       presence={
         profile
           ? {

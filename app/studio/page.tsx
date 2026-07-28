@@ -18,7 +18,7 @@ export default async function StudioPage() {
 
   const { data: broadcasts } = await supabase
     .from("broadcasts")
-    .select("id, title, status, playback_url, ingest_endpoint, created_at")
+    .select("id, title, status, playback_url, ingest_endpoint, stage_arn, created_at")
     .eq("host_id", profile!.id)
     .order("created_at", { ascending: false });
 

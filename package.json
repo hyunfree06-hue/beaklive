@@ -29,6 +29,7 @@
     "@tanstack/react-query": "^5.101.4",
     "@tosspayments/tosspayments-sdk": "^2.7.1",
     "amazon-ivs-player": "^1.54.1",
+    "amazon-ivs-web-broadcast": "^1.37.0",
     "bowser": "^2.14.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

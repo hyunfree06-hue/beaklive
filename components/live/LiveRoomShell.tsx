@@ -17,6 +17,7 @@ import {
   type QuestionItem,
 } from "@/components/live/QuestionQueue";
 import { VideoPlayer } from "@/components/live/VideoPlayer";
+import { VoicePanel } from "@/components/live/VoicePanel";
 import type { BroadcastStatus } from "@/lib/types";
 import type { ChatBroadcastPayload } from "@/lib/realtime";
 
@@ -26,6 +27,7 @@ type LiveRoomShellProps = {
   initialStatus: BroadcastStatus;
   playbackUrl: string | null;
   heartCount?: number;
+  stageAvailable?: boolean;
   presence?: PresenceMeta;
   initialMessages?: ChatBroadcastPayload[];
   initialQuestions?: QuestionItem[];
@@ -38,6 +40,7 @@ export function LiveRoomShell({
   initialStatus,
   playbackUrl,
   heartCount = 0,
+  stageAvailable = false,
   presence,
   initialMessages = [],
   initialQuestions = [],
@@ -137,6 +140,20 @@ export function LiveRoomShell({
         onBroadcast={onBroadcast}
         initialCount={heartCount}
       />
+
+      <div className="absolute bottom-52 right-3 z-30 w-56 max-w-[45vw]">
+        <VoicePanel
+          broadcastId={broadcastId}
+          stageAvailable={stageAvailable}
+          mode={presence?.role === "host" ? "host" : "viewer"}
+          userId={presence?.userId}
+          nickname={presence?.nickname}
+          ready={ready}
+          broadcast={broadcast}
+          onBroadcast={onBroadcast}
+          className="border-white/15 bg-black/70 text-white backdrop-blur"
+        />
+      </div>
 
       <CheckoutSheet
         open={checkoutOpen}

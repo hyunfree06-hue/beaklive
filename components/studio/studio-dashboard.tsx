@@ -19,6 +19,7 @@ import {
 import type { BroadcastStatus } from "@/lib/types";
 import { StudioQuestionPanel } from "@/components/studio/studio-question-panel";
 import { StudioProductsPanel } from "@/components/studio/studio-products-panel";
+import { StudioVoicePanel } from "@/components/studio/studio-voice-panel";
 import type { QuestionItem } from "@/components/live/QuestionQueue";
 
 type StudioBroadcast = {
@@ -27,6 +28,7 @@ type StudioBroadcast = {
   status: BroadcastStatus;
   playback_url: string | null;
   ingest_endpoint: string | null;
+  stage_arn: string | null;
   created_at: string;
 };
 
@@ -82,6 +84,7 @@ export function StudioDashboard({
           status: "idle",
           playback_url: result.playbackUrl,
           ingest_endpoint: result.ingestEndpoint,
+          stage_arn: null,
           created_at: new Date().toISOString(),
         },
         ...prev,
@@ -209,6 +212,12 @@ export function StudioDashboard({
                     ) : null}
                   </div>
                 )}
+
+                <StudioVoicePanel
+                  broadcastId={broadcast.id}
+                  stageAvailable={Boolean(broadcast.stage_arn)}
+                  hostPresence={hostPresence}
+                />
 
                 <StudioProductsPanel
                   broadcastId={broadcast.id}

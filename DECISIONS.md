@@ -91,3 +91,13 @@ Rational defaults chosen while building. Update as decisions change.
 | Toss SDK | `@tosspayments/tosspayments-sdk` widgets | Official payment widget popup flow |
 | Stock | Decrement in confirm API + webhook via `decrement_product_stock` | Oversell prevention; idempotent paid status |
 | Order id | `somgo_{timestamp}_{uuid8}` | Toss orderId uniqueness |
+
+## 2026-07-29 — Step 9–11: Voice + Studio + Docs
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Voice SDK | `amazon-ivs-web-broadcast` Stage + audio-only | Spec WebRTC <300ms voice |
+| Voice signaling | Realtime `voice:request` / `voice:decision` | Host approve/reject/kick without custom WS server |
+| Stage optional | UI degrades if `stage_arn` null | Low-latency still works when realtime region fails |
+| Studio | Single page composing products, questions, voice, OBS creds | Spec step 10 control surface |
+| Docs | Consolidated README + DECISIONS | Spec step 11 ops guide |
