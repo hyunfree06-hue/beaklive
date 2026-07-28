@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import type { QuestionItem } from "@/components/live/QuestionQueue";
 import { StudioDashboard } from "@/components/studio/studio-dashboard";
 import { Button } from "@/components/ui/button";
 import { getCurrentProfile } from "@/lib/auth/session";
@@ -35,6 +36,37 @@ export default async function StudioPage() {
     ]),
   );
 
+  const broadcastIds = (broadcasts ?? []).map((b) => b.id);
+  const questionsByBroadcastId: Record<string, QuestionItem[]> = {};
+
+  if (broadcastIds.length > 0) {
+    const { data: questions } = await supabase
+      .from("chat_messages")
+      .select(
+        "id, broadcast_id, user_id, content, created_at, is_pinned, profiles:user_id (nickname)",
+      )
+      .in("broadcast_id", broadcastIds)
+      .eq("type", "question")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    for (const row of questions ?? []) {
+      const author = Array.isArray(row.profiles)
+        ? row.profiles[0]
+        : row.profiles;
+      const list = questionsByBroadcastId[row.broadcast_id] ?? [];
+      list.push({
+        id: row.id,
+        content: row.content,
+        nickname: author?.nickname ?? "user",
+        userId: row.user_id,
+        createdAt: row.created_at,
+        isPinned: row.is_pinned,
+      });
+      questionsByBroadcastId[row.broadcast_id] = list;
+    }
+  }
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
       <header className="flex items-center justify-between gap-4">
@@ -55,6 +87,11 @@ export default async function StudioPage() {
       <StudioDashboard
         initialBroadcasts={broadcasts ?? []}
         credentialsById={credentialsById}
+        hostPresence={{
+          userId: profile!.id,
+          nickname: profile!.nickname,
+        }}
+        questionsByBroadcastId={questionsByBroadcastId}
       />
     </main>
   );

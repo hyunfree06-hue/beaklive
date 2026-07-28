@@ -1,19 +1,29 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { useLiveRoomChannel } from "@/hooks/use-live-room-channel";
 import type { PresenceMeta } from "@/lib/realtime";
 import { LiveEvents, type BroadcastStatusPayload } from "@/lib/realtime";
-import { useEffect, useState } from "react";
-
+import { ChatOverlay } from "@/components/live/ChatOverlay";
+import { HeartButton } from "@/components/live/HeartButton";
+import {
+  QuestionQueue,
+  type QuestionItem,
+} from "@/components/live/QuestionQueue";
 import { VideoPlayer } from "@/components/live/VideoPlayer";
 import type { BroadcastStatus } from "@/lib/types";
+import type { ChatBroadcastPayload } from "@/lib/realtime";
 
 type LiveRoomShellProps = {
   broadcastId: string;
   title: string;
   initialStatus: BroadcastStatus;
   playbackUrl: string | null;
+  heartCount?: number;
   presence?: PresenceMeta;
+  initialMessages?: ChatBroadcastPayload[];
+  initialQuestions?: QuestionItem[];
 };
 
 export function LiveRoomShell({
@@ -21,14 +31,18 @@ export function LiveRoomShell({
   title,
   initialStatus,
   playbackUrl,
+  heartCount = 0,
   presence,
+  initialMessages = [],
+  initialQuestions = [],
 }: LiveRoomShellProps) {
   const [status, setStatus] = useState(initialStatus);
-  const { viewerCount, ready, error, onBroadcast } = useLiveRoomChannel({
-    broadcastId,
-    presence,
-    enabled: true,
-  });
+  const { viewerCount, ready, error, broadcast, onBroadcast } =
+    useLiveRoomChannel({
+      broadcastId,
+      presence,
+      enabled: true,
+    });
 
   useEffect(() => {
     if (!ready) return;
@@ -66,10 +80,40 @@ export function LiveRoomShell({
         </p>
       </header>
 
+      <QuestionQueue
+        broadcastId={broadcastId}
+        mode="viewer"
+        ready={ready}
+        onBroadcast={onBroadcast}
+        broadcast={broadcast}
+        initialQuestions={initialQuestions}
+      />
+
       <VideoPlayer
         playbackUrl={playbackUrl}
         status={status}
         className="min-h-dvh rounded-none sm:min-h-0 sm:flex-1"
+      />
+
+      <ChatOverlay
+        broadcastId={broadcastId}
+        nickname={presence?.nickname ?? "게스트"}
+        userId={presence?.userId}
+        avatarUrl={null}
+        ready={ready}
+        broadcast={broadcast}
+        onBroadcast={onBroadcast}
+        initialMessages={initialMessages}
+      />
+
+      <HeartButton
+        broadcastId={broadcastId}
+        userId={presence?.userId}
+        nickname={presence?.nickname}
+        ready={ready}
+        broadcast={broadcast}
+        onBroadcast={onBroadcast}
+        initialCount={heartCount}
       />
     </div>
   );

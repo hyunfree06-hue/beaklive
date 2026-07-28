@@ -17,6 +17,8 @@ import {
   type BroadcastStatusPayload,
 } from "@/lib/realtime";
 import type { BroadcastStatus } from "@/lib/types";
+import { StudioQuestionPanel } from "@/components/studio/studio-question-panel";
+import type { QuestionItem } from "@/components/live/QuestionQueue";
 
 type StudioBroadcast = {
   id: string;
@@ -30,12 +32,16 @@ type StudioBroadcast = {
 export function StudioDashboard({
   initialBroadcasts,
   credentialsById,
+  hostPresence,
+  questionsByBroadcastId,
 }: {
   initialBroadcasts: StudioBroadcast[];
   credentialsById: Record<
     string,
     { ingest_endpoint: string | null; stream_key: string | null }
   >;
+  hostPresence: { userId: string; nickname: string };
+  questionsByBroadcastId: Record<string, QuestionItem[]>;
 }) {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -194,6 +200,12 @@ export function StudioDashboard({
                     ) : null}
                   </div>
                 )}
+
+                <StudioQuestionPanel
+                  broadcastId={broadcast.id}
+                  hostPresence={hostPresence}
+                  initialQuestions={questionsByBroadcastId[broadcast.id] ?? []}
+                />
               </article>
             );
           })

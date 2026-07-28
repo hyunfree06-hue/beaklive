@@ -72,3 +72,12 @@ Rational defaults chosen while building. Update as decisions change.
 | Autoplay | muted autoplay | Browser autoplay policies |
 | Stream key UX | Host credentials view + studio card | Never exposed on public broadcast select |
 | Provision timing | On broadcast create (server action) + `/api/ivs/create-channel` retry | One-shot DX for hosts |
+
+## 2026-07-29 — Step 6: Chat / Hearts / Questions
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Persistence + fanout | Insert to Postgres then Broadcast (optimistic first) | Durable history + <1s peer sync |
+| Heart UX | Local float animation immediately; batch RPC + broadcast | Feels instant under burst taps |
+| Question pin | Partial unique index + host action + `question:pin` event | Viewer top banner stays in sync |
+| Guest chat | Requires login | Ban/RLS identity; presence guests can watch only |
