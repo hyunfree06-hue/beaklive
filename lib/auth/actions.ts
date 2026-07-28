@@ -78,7 +78,7 @@ export async function signUpWithEmail(
 
   const { appUrl } = getPublicEnv();
   const supabase = createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -94,10 +94,15 @@ export async function signUpWithEmail(
     return { ok: false, message: error.message };
   }
 
+  // Confirm-email disabled → session may already exist
+  if (data.session) {
+    redirect(parsed.data.role === "host" ? "/studio" : "/");
+  }
+
+  // No session: ask user to sign in immediately
   return {
     ok: true,
-    message:
-      "가입 요청이 완료되었습니다. 이메일 확인이 켜져 있으면 메일함의 링크를 열어주세요.",
+    message: "가입이 완료되었습니다. 바로 로그인해주세요.",
   };
 }
 

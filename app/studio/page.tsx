@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import type { QuestionItem } from "@/components/live/QuestionQueue";
@@ -12,31 +13,63 @@ export const metadata: Metadata = {
   title: "스튜디오",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function StudioPage() {
-  const profile = await getCurrentProfile();
+  let profile;
+  try {
+    profile = await getCurrentProfile();
+  } catch {
+    redirect("/login?next=/studio");
+  }
+
+  if (!profile) {
+    redirect("/login?next=/studio");
+  }
+
+  if (profile.role !== "host") {
+    redirect("/?error=host_only");
+  }
+
   const supabase = createClient();
 
   const { data: broadcasts } = await supabase
     .from("broadcasts")
-    .select("id, title, status, playback_url, ingest_endpoint, stage_arn, created_at")
-    .eq("host_id", profile!.id)
+    .select(
+      "id, title, status, playback_url, ingest_endpoint, stage_arn, stream_key, created_at",
+    )
+    .eq("host_id", profile.id)
     .order("created_at", { ascending: false });
 
   const { data: credentials } = await supabase
     .from("broadcast_host_credentials")
     .select("broadcast_id, ingest_endpoint, stream_key");
 
-  const credentialsById = Object.fromEntries(
-    (credentials ?? []).map((row) => [
-      row.broadcast_id,
-      {
-        ingest_endpoint: row.ingest_endpoint,
-        stream_key: row.stream_key,
-      },
-    ]),
-  );
+  const credentialsById: Record<
+    string,
+    { ingest_endpoint: string | null; stream_key: string | null }
+  > = {};
 
-  const broadcastIds = (broadcasts ?? []).map((b) => b.id);
+  for (const row of credentials ?? []) {
+    if (!row.broadcast_id) continue;
+    credentialsById[row.broadcast_id] = {
+      ingest_endpoint: row.ingest_endpoint ?? null,
+      stream_key: row.stream_key ?? null,
+    };
+  }
+
+  const safeBroadcasts = (broadcasts ?? []).map((b) => ({
+    id: b.id,
+    title: b.title ?? "제목 없음",
+    status: b.status ?? "idle",
+    playback_url: b.playback_url ?? null,
+    ingest_endpoint: b.ingest_endpoint ?? null,
+    stage_arn: b.stage_arn ?? null,
+    stream_key: b.stream_key ?? null,
+    created_at: b.created_at ?? new Date().toISOString(),
+  }));
+
+  const broadcastIds = safeBroadcasts.map((b) => b.id);
   const questionsByBroadcastId: Record<string, QuestionItem[]> = {};
 
   if (broadcastIds.length > 0) {
@@ -51,17 +84,18 @@ export default async function StudioPage() {
       .limit(200);
 
     for (const row of questions ?? []) {
+      if (!row.broadcast_id || !row.id) continue;
       const author = Array.isArray(row.profiles)
         ? row.profiles[0]
         : row.profiles;
       const list = questionsByBroadcastId[row.broadcast_id] ?? [];
       list.push({
         id: row.id,
-        content: row.content,
+        content: row.content ?? "",
         nickname: author?.nickname ?? "user",
-        userId: row.user_id,
-        createdAt: row.created_at,
-        isPinned: row.is_pinned,
+        userId: row.user_id ?? "",
+        createdAt: row.created_at ?? new Date().toISOString(),
+        isPinned: Boolean(row.is_pinned),
       });
       questionsByBroadcastId[row.broadcast_id] = list;
     }
@@ -70,8 +104,16 @@ export default async function StudioPage() {
   const { data: products } = await supabase
     .from("products")
     .select("id, name, price, stock, thumbnail_url")
-    .eq("host_id", profile!.id)
+    .eq("host_id", profile.id)
     .order("created_at", { ascending: false });
+
+  const safeProducts = (products ?? []).map((p) => ({
+    id: p.id,
+    name: p.name ?? "상품",
+    price: p.price ?? 0,
+    stock: p.stock ?? 0,
+    thumbnail_url: p.thumbnail_url ?? null,
+  }));
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
@@ -79,7 +121,7 @@ export default async function StudioPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">호스트 스튜디오</h1>
           <p className="text-sm text-muted-foreground">
-            {profile ? `${profile.nickname} · 호스트` : "방송 제어 대시보드"}
+            {profile.nickname} · 호스트
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -91,14 +133,14 @@ export default async function StudioPage() {
       </header>
 
       <StudioDashboard
-        initialBroadcasts={broadcasts ?? []}
+        initialBroadcasts={safeBroadcasts}
         credentialsById={credentialsById}
         hostPresence={{
-          userId: profile!.id,
-          nickname: profile!.nickname,
+          userId: profile.id,
+          nickname: profile.nickname ?? "호스트",
         }}
         questionsByBroadcastId={questionsByBroadcastId}
-        products={products ?? []}
+        products={safeProducts}
       />
     </main>
   );

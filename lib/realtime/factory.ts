@@ -1,12 +1,15 @@
-import { createClient } from "@/lib/supabase/client";
+import { tryCreateClient } from "@/lib/supabase/client";
 import type { RealtimeChannel, RealtimeClient } from "@/lib/realtime/interface";
 import { SupabaseBroadcastChannel } from "@/lib/realtime/supabase-client";
 
 /**
  * Factory — change this single binding to swap transports (e.g. Ably).
+ * Returns null when auth/realtime env is not configured.
  */
-export function createRealtimeClient(): RealtimeClient {
-  const supabase = createClient();
+export function createRealtimeClient(): RealtimeClient | null {
+  const supabase = tryCreateClient();
+  if (!supabase) return null;
+
   const channels = new Map<string, SupabaseBroadcastChannel>();
 
   return {

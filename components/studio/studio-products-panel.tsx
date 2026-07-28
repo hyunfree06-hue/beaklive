@@ -76,6 +76,7 @@ export function StudioProductsPanel({
 
       try {
         const client = createRealtimeClient();
+        if (!client) return;
         const channel = client.channel(liveRoomChannelName(broadcastId));
         await channel.subscribe();
         const payload: BannerUpdatePayload = {

@@ -73,15 +73,21 @@ Kakao 콘솔 Redirect: `https://<project>.supabase.co/auth/v1/callback`
 
 ## AWS IVS
 
-1. IAM: `ivs:CreateChannel`, `CreateStreamKey`, `DeleteChannel`, `GetStream`  
+1. IAM: `ivs:CreateChannel`, `CreateStreamKey`, `DeleteChannel`, `GetStream`, `GetChannel`, `ListStreamKeys`, `GetStreamKey`  
    Real-Time: `ivs-realtime:CreateStage`, `CreateParticipantToken`, `DeleteStage`
 2. `AWS_REGION=ap-northeast-2` (Low-Latency)  
    Stages 미지원 시 `AWS_IVS_REALTIME_REGION=us-east-1`
-3. 스튜디오에서 방송 생성 시 채널(+가능하면 Stage) 자동 발급
+3. 스튜디오에서 방송 생성 시 채널(+가능하면 Stage) 자동 발급  
+   `CreateChannel`이 반환한 stream key를 재사용합니다 (채널당 키 1개 quota).
 4. OBS: 서버 `rtmps://{ingestEndpoint}:443/app/` + 스트림 키
 5. 시청: `/live/{id}` — `amazon-ivs-player` (WASM: `public/ivs/`)
 
-인수 테스트: OBS 송출 후 시청자 페이지 5초 내 재생, 다중 탭 동시 시청
+테스트로 쌓인 orphan 채널 정리:
+
+```bash
+pnpm ivs:cleanup           # 목록만
+pnpm ivs:cleanup:delete    # 삭제
+```
 
 ## Toss Payments
 

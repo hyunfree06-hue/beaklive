@@ -56,10 +56,16 @@ export async function updateSession(request: NextRequest) {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (profile?.role !== "host") {
+    if (!profile || profile.role !== "host") {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/";
-      redirectUrl.searchParams.set("error", "host_only");
+      redirectUrl.pathname = "/login";
+      // viewer without host role → login/home; missing profile → login
+      if (profile?.role === "viewer") {
+        redirectUrl.pathname = "/";
+        redirectUrl.searchParams.set("error", "host_only");
+      } else {
+        redirectUrl.searchParams.set("next", pathname);
+      }
       return NextResponse.redirect(redirectUrl);
     }
   }

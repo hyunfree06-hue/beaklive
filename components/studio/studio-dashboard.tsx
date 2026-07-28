@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import {
   createBroadcastAction,
+  retryProvisionBroadcastAction,
   updateBroadcastStatusAction,
 } from "@/lib/broadcasts/actions";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ type StudioBroadcast = {
   playback_url: string | null;
   ingest_endpoint: string | null;
   stage_arn: string | null;
+  stream_key?: string | null;
   created_at: string;
 };
 
@@ -56,39 +58,103 @@ export function StudioDashboard({
 }) {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const [broadcasts, setBroadcasts] = useState(initialBroadcasts);
+  const [retryBroadcastId, setRetryBroadcastId] = useState<string | null>(null);
+  const [broadcasts, setBroadcasts] = useState(initialBroadcasts ?? []);
+  const [creds, setCreds] = useState(credentialsById ?? {});
   const [pending, startTransition] = useTransition();
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setMessage(null);
+    setRetryBroadcastId(null);
+    const nextTitle = title.trim();
+    if (!nextTitle) return;
+
     startTransition(async () => {
       const result = await createBroadcastAction({
-        title,
+        title: nextTitle,
         provisionIvs: true,
       });
       if (!result.ok) {
         setMessage(result.message);
+        setRetryBroadcastId(result.retryable ? (result.broadcastId ?? null) : null);
+        if (result.broadcastId) {
+          setBroadcasts((prev) => {
+            if (prev.some((b) => b.id === result.broadcastId)) return prev;
+            return [
+              {
+                id: result.broadcastId!,
+                title: nextTitle,
+                status: "idle",
+                playback_url: null,
+                ingest_endpoint: null,
+                stage_arn: null,
+                stream_key: null,
+                created_at: new Date().toISOString(),
+              },
+              ...prev,
+            ];
+          });
+        }
         return;
       }
+
       setTitle("");
-      setMessage(
-        result.streamKey
-          ? `방송 생성 완료. OBS 서버: rtmps://${result.ingestEndpoint}:443/app/ · 스트림키는 아래 카드에서 확인`
-          : `방송 생성 완료 (ID: ${result.broadcastId})`,
-      );
+      setMessage("방송이 생성되었습니다. OBS에 아래 스트림 정보를 입력하세요.");
+      setCreds((prev) => ({
+        ...prev,
+        [result.broadcastId]: {
+          ingest_endpoint: result.ingestEndpoint,
+          stream_key: result.streamKey,
+        },
+      }));
       setBroadcasts((prev) => [
         {
           id: result.broadcastId,
-          title,
+          title: nextTitle,
           status: "idle",
           playback_url: result.playbackUrl,
           ingest_endpoint: result.ingestEndpoint,
-          stage_arn: null,
+          stage_arn: result.stageArn,
+          stream_key: result.streamKey,
           created_at: new Date().toISOString(),
         },
-        ...prev,
+        ...prev.filter((b) => b.id !== result.broadcastId),
       ]);
+    });
+  }
+
+  function handleRetry(broadcastId: string) {
+    setMessage(null);
+    startTransition(async () => {
+      const result = await retryProvisionBroadcastAction({ broadcastId });
+      if (!result.ok) {
+        setMessage(result.message);
+        setRetryBroadcastId(result.retryable ? broadcastId : null);
+        return;
+      }
+      setRetryBroadcastId(null);
+      setMessage("방송 준비가 완료되었습니다.");
+      setCreds((prev) => ({
+        ...prev,
+        [result.broadcastId]: {
+          ingest_endpoint: result.ingestEndpoint,
+          stream_key: result.streamKey,
+        },
+      }));
+      setBroadcasts((prev) =>
+        prev.map((b) =>
+          b.id === result.broadcastId
+            ? {
+                ...b,
+                playback_url: result.playbackUrl,
+                ingest_endpoint: result.ingestEndpoint,
+                stage_arn: result.stageArn,
+                stream_key: result.streamKey,
+              }
+            : b,
+        ),
+      );
     });
   }
 
@@ -96,7 +162,7 @@ export function StudioDashboard({
     startTransition(async () => {
       const result = await updateBroadcastStatusAction({ broadcastId, status });
       if (!result.ok) {
-        setMessage(result.message ?? "상태 변경 실패");
+        setMessage(result.message ?? "상태 변경에 실패했습니다");
         return;
       }
       setBroadcasts((prev) =>
@@ -105,6 +171,7 @@ export function StudioDashboard({
 
       try {
         const client = createRealtimeClient();
+        if (!client) return;
         const channel = client.channel(liveRoomChannelName(broadcastId));
         await channel.subscribe();
         const payload: BroadcastStatusPayload = {
@@ -116,7 +183,7 @@ export function StudioDashboard({
         await channel.broadcast(LiveEvents.BroadcastStatus, payload);
         await client.removeChannel(channel);
       } catch {
-        /* realtime optional if keys missing */
+        /* realtime optional */
       }
     });
   }
@@ -136,12 +203,23 @@ export function StudioDashboard({
           />
         </div>
         <Button type="submit" disabled={pending || title.trim().length === 0}>
-          {pending ? "생성 중…" : "방송 생성 + IVS 채널 발급"}
+          {pending ? "생성 중…" : "방송 생성"}
         </Button>
         {message ? (
-          <p className="text-sm text-muted-foreground" role="status">
-            {message}
-          </p>
+          <div className="space-y-2" role="status">
+            <p className="text-sm text-muted-foreground">{message}</p>
+            {retryBroadcastId ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={pending}
+                onClick={() => handleRetry(retryBroadcastId)}
+              >
+                다시 시도
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </form>
 
@@ -150,7 +228,13 @@ export function StudioDashboard({
           <p className="text-sm text-muted-foreground">아직 방송이 없습니다.</p>
         ) : (
           broadcasts.map((broadcast) => {
-            const cred = credentialsById[broadcast.id];
+            const cred = creds[broadcast.id];
+            const ingest =
+              cred?.ingest_endpoint ?? broadcast.ingest_endpoint ?? null;
+            const streamKey =
+              cred?.stream_key ?? broadcast.stream_key ?? null;
+            const needsProvision = !ingest || !streamKey;
+
             return (
               <article
                 key={broadcast.id}
@@ -160,7 +244,7 @@ export function StudioDashboard({
                   <div>
                     <h2 className="font-semibold">{broadcast.title}</h2>
                     <p className="text-xs text-muted-foreground">
-                      {broadcast.status} · {broadcast.id}
+                      {broadcast.status}
                     </p>
                   </div>
                   <Button asChild size="sm" variant="outline">
@@ -173,7 +257,11 @@ export function StudioDashboard({
                 <div className="flex flex-wrap gap-2">
                   <Button
                     size="sm"
-                    disabled={pending || broadcast.status === "live"}
+                    disabled={
+                      pending ||
+                      broadcast.status === "live" ||
+                      needsProvision
+                    }
                     onClick={() => setStatus(broadcast.id, "live")}
                   >
                     라이브 시작
@@ -186,31 +274,46 @@ export function StudioDashboard({
                   >
                     종료
                   </Button>
+                  {needsProvision ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending}
+                      onClick={() => handleRetry(broadcast.id)}
+                    >
+                      채널 다시 준비
+                    </Button>
+                  ) : null}
                 </div>
 
-                {(cred?.ingest_endpoint || broadcast.ingest_endpoint) && (
+                {ingest ? (
                   <div className="space-y-1 rounded-md bg-muted p-3 text-xs">
                     <p>
                       <span className="font-medium">OBS 서버</span>:{" "}
                       <code>
-                        rtmps://
-                        {cred?.ingest_endpoint ?? broadcast.ingest_endpoint}
-                        :443/app/
+                        rtmps://{ingest}:443/app/
                       </code>
                     </p>
                     <p>
                       <span className="font-medium">스트림 키</span>:{" "}
                       <code className="break-all">
-                        {cred?.stream_key ?? "(재로그인 후 호스트 뷰에서 확인)"}
+                        {streamKey ?? "준비 중"}
                       </code>
                     </p>
                     {broadcast.playback_url ? (
                       <p>
-                        <span className="font-medium">Playback</span>:{" "}
-                        <code className="break-all">{broadcast.playback_url}</code>
+                        <span className="font-medium">재생 주소</span>:{" "}
+                        <code className="break-all">
+                          {broadcast.playback_url}
+                        </code>
                       </p>
                     ) : null}
                   </div>
+                ) : (
+                  <p className="text-xs text-amber-700">
+                    방송 채널 준비가 필요합니다. &quot;채널 다시 준비&quot;를
+                    눌러 주세요.
+                  </p>
                 )}
 
                 <StudioVoicePanel
@@ -221,13 +324,15 @@ export function StudioDashboard({
 
                 <StudioProductsPanel
                   broadcastId={broadcast.id}
-                  products={products}
+                  products={products ?? []}
                 />
 
                 <StudioQuestionPanel
                   broadcastId={broadcast.id}
                   hostPresence={hostPresence}
-                  initialQuestions={questionsByBroadcastId[broadcast.id] ?? []}
+                  initialQuestions={
+                    questionsByBroadcastId[broadcast.id] ?? []
+                  }
                 />
               </article>
             );

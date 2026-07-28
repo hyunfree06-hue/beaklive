@@ -52,50 +52,65 @@ export function useLiveRoomChannel({
     if (!enabled || !broadcastId) return;
 
     let cancelled = false;
-    const client = createRealtimeClient();
-    clientRef.current = client;
-    const nextChannel = client.channel(liveRoomChannelName(broadcastId));
-    channelRef.current = nextChannel;
-    setChannel(nextChannel);
-    setReady(false);
-    setError(null);
-    setStatus("subscribing");
 
-    const unsubSync = nextChannel.onPresenceSync((state) => {
-      if (cancelled) return;
-      setPresenceState(state);
-      setViewerCount(nextChannel.getViewerCount());
-    });
-
-    void (async () => {
-      try {
-        await nextChannel.subscribe();
-        if (cancelled) return;
-        setStatus(nextChannel.status);
-        setReady(true);
-        const meta = presenceRef.current;
-        if (meta) {
-          await nextChannel.track(meta);
-        }
-      } catch (err) {
-        if (cancelled) return;
+    try {
+      const client = createRealtimeClient();
+      if (!client) {
         setStatus("error");
-        setReady(false);
-        setError(err instanceof Error ? err.message : "Realtime connect failed");
+        setError("실시간 연결을 사용할 수 없습니다");
+        return;
       }
-    })();
 
-    return () => {
-      cancelled = true;
-      unsubSync();
-      void nextChannel.untrack();
-      void client.removeChannel(nextChannel);
-      channelRef.current = null;
-      clientRef.current = null;
-      setChannel(null);
+      clientRef.current = client;
+      const nextChannel = client.channel(liveRoomChannelName(broadcastId));
+      channelRef.current = nextChannel;
+      setChannel(nextChannel);
       setReady(false);
-      setStatus("closed");
-    };
+      setError(null);
+      setStatus("subscribing");
+
+      const unsubSync = nextChannel.onPresenceSync((state) => {
+        if (cancelled) return;
+        setPresenceState(state);
+        setViewerCount(nextChannel.getViewerCount());
+      });
+
+      void (async () => {
+        try {
+          await nextChannel.subscribe();
+          if (cancelled) return;
+          setStatus(nextChannel.status);
+          setReady(true);
+          const meta = presenceRef.current;
+          if (meta) {
+            await nextChannel.track(meta);
+          }
+        } catch (err) {
+          if (cancelled) return;
+          setStatus("error");
+          setReady(false);
+          setError(
+            err instanceof Error ? err.message : "Realtime connect failed",
+          );
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+        unsubSync();
+        void nextChannel.untrack();
+        void client.removeChannel(nextChannel);
+        channelRef.current = null;
+        clientRef.current = null;
+        setChannel(null);
+        setReady(false);
+        setStatus("closed");
+      };
+    } catch (err) {
+      setStatus("error");
+      setError(err instanceof Error ? err.message : "Realtime init failed");
+      return;
+    }
   }, [broadcastId, enabled]);
 
   useEffect(() => {

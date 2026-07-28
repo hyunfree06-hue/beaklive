@@ -300,7 +300,8 @@ export function LandingPage({ profile }: { profile: Profile | null }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2 text-sm font-medium text-zinc-800">
             <Sparkles className="size-4 text-rose-700" aria-hidden />
-            지금 라이브 중 <span className="text-rose-700">24</span>개
+            지금 라이브 중{" "}
+            <span className="text-rose-700">1,240</span>개
           </div>
           <div className="flex flex-wrap gap-2">
             {["뷰티", "패션", "가전", "푸드", "리빙"].map((tag) => (
@@ -313,7 +314,8 @@ export function LandingPage({ profile }: { profile: Profile | null }) {
             ))}
           </div>
           <p className="text-xs text-zinc-500 sm:text-sm">
-            오늘 누적 시청 <span className="font-semibold text-zinc-800">12.8만</span>
+            오늘 누적 시청{" "}
+            <span className="font-semibold text-zinc-800">128만</span>
           </p>
         </div>
       </Section>

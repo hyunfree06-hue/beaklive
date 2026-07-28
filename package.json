@@ -12,7 +12,9 @@
     "db:stop": "pnpm dlx supabase stop",
     "db:reset": "pnpm dlx supabase db reset",
     "db:status": "pnpm dlx supabase status",
-    "db:types": "pnpm dlx supabase gen types typescript --local > lib/types/database.generated.ts"
+    "db:types": "pnpm dlx supabase gen types typescript --local > lib/types/database.generated.ts",
+    "ivs:cleanup": "pnpm dlx tsx scripts/cleanup-ivs.ts",
+    "ivs:cleanup:delete": "pnpm dlx tsx scripts/cleanup-ivs.ts --delete"
   },
   "dependencies": {
     "@aws-sdk/client-ivs": "^3.1096.0",
@@ -52,6 +54,7 @@
     "@types/react-dom": "^18",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "playwright": "1.49.1",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
