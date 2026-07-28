@@ -76,6 +76,31 @@ export default async function LivePage({ params }: LivePageProps) {
       };
     });
 
+  const { data: bannerLink } = await supabase
+    .from("broadcast_products")
+    .select(
+      "product_id, products:product_id (id, name, price, stock, thumbnail_url)",
+    )
+    .eq("broadcast_id", broadcast.id)
+    .eq("is_active_banner", true)
+    .maybeSingle();
+
+  const bannerProductRaw = bannerLink
+    ? Array.isArray(bannerLink.products)
+      ? bannerLink.products[0]
+      : bannerLink.products
+    : null;
+
+  const initialBannerProduct = bannerProductRaw
+    ? {
+        id: bannerProductRaw.id,
+        name: bannerProductRaw.name,
+        price: bannerProductRaw.price,
+        stock: bannerProductRaw.stock,
+        thumbnailUrl: bannerProductRaw.thumbnail_url,
+      }
+    : null;
+
   return (
     <LiveRoomShell
       broadcastId={broadcast.id}
@@ -85,6 +110,7 @@ export default async function LivePage({ params }: LivePageProps) {
       heartCount={broadcast.heart_count}
       initialMessages={initialMessages}
       initialQuestions={initialQuestions}
+      initialBannerProduct={initialBannerProduct}
       presence={
         profile
           ? {

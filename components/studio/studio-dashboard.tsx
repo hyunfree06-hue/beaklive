@@ -18,6 +18,7 @@ import {
 } from "@/lib/realtime";
 import type { BroadcastStatus } from "@/lib/types";
 import { StudioQuestionPanel } from "@/components/studio/studio-question-panel";
+import { StudioProductsPanel } from "@/components/studio/studio-products-panel";
 import type { QuestionItem } from "@/components/live/QuestionQueue";
 
 type StudioBroadcast = {
@@ -34,6 +35,7 @@ export function StudioDashboard({
   credentialsById,
   hostPresence,
   questionsByBroadcastId,
+  products,
 }: {
   initialBroadcasts: StudioBroadcast[];
   credentialsById: Record<
@@ -42,6 +44,13 @@ export function StudioDashboard({
   >;
   hostPresence: { userId: string; nickname: string };
   questionsByBroadcastId: Record<string, QuestionItem[]>;
+  products: Array<{
+    id: string;
+    name: string;
+    price: number;
+    stock: number;
+    thumbnail_url: string | null;
+  }>;
 }) {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -200,6 +209,11 @@ export function StudioDashboard({
                     ) : null}
                   </div>
                 )}
+
+                <StudioProductsPanel
+                  broadcastId={broadcast.id}
+                  products={products}
+                />
 
                 <StudioQuestionPanel
                   broadcastId={broadcast.id}

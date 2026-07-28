@@ -81,3 +81,13 @@ Rational defaults chosen while building. Update as decisions change.
 | Heart UX | Local float animation immediately; batch RPC + broadcast | Feels instant under burst taps |
 | Question pin | Partial unique index + host action + `question:pin` event | Viewer top banner stays in sync |
 | Guest chat | Requires login | Ban/RLS identity; presence guests can watch only |
+
+## 2026-07-29 — Step 7–8: Commerce + Toss
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Banner sync | DB `is_active_banner` + `banner:update` broadcast | Spec 1s viewer sync |
+| Checkout UX | Bottom sheet dialog (mobile) / centered (sm+) | Does not cover full player permanently |
+| Toss SDK | `@tosspayments/tosspayments-sdk` widgets | Official payment widget popup flow |
+| Stock | Decrement in confirm API + webhook via `decrement_product_stock` | Oversell prevention; idempotent paid status |
+| Order id | `somgo_{timestamp}_{uuid8}` | Toss orderId uniqueness |

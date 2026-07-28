@@ -6,7 +6,12 @@ import { useLiveRoomChannel } from "@/hooks/use-live-room-channel";
 import type { PresenceMeta } from "@/lib/realtime";
 import { LiveEvents, type BroadcastStatusPayload } from "@/lib/realtime";
 import { ChatOverlay } from "@/components/live/ChatOverlay";
+import { CheckoutSheet } from "@/components/live/CheckoutSheet";
 import { HeartButton } from "@/components/live/HeartButton";
+import {
+  ProductBanner,
+  type BannerProduct,
+} from "@/components/live/ProductBanner";
 import {
   QuestionQueue,
   type QuestionItem,
@@ -24,6 +29,7 @@ type LiveRoomShellProps = {
   presence?: PresenceMeta;
   initialMessages?: ChatBroadcastPayload[];
   initialQuestions?: QuestionItem[];
+  initialBannerProduct?: BannerProduct | null;
 };
 
 export function LiveRoomShell({
@@ -35,8 +41,13 @@ export function LiveRoomShell({
   presence,
   initialMessages = [],
   initialQuestions = [],
+  initialBannerProduct = null,
 }: LiveRoomShellProps) {
   const [status, setStatus] = useState(initialStatus);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<BannerProduct | null>(
+    null,
+  );
   const { viewerCount, ready, error, broadcast, onBroadcast } =
     useLiveRoomChannel({
       broadcastId,
@@ -95,6 +106,17 @@ export function LiveRoomShell({
         className="min-h-dvh rounded-none sm:min-h-0 sm:flex-1"
       />
 
+      <ProductBanner
+        broadcastId={broadcastId}
+        ready={ready}
+        onBroadcast={onBroadcast}
+        initialProduct={initialBannerProduct}
+        onOpenProduct={(product) => {
+          setSelectedProduct(product);
+          setCheckoutOpen(true);
+        }}
+      />
+
       <ChatOverlay
         broadcastId={broadcastId}
         nickname={presence?.nickname ?? "게스트"}
@@ -114,6 +136,14 @@ export function LiveRoomShell({
         broadcast={broadcast}
         onBroadcast={onBroadcast}
         initialCount={heartCount}
+      />
+
+      <CheckoutSheet
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+        product={selectedProduct}
+        broadcastId={broadcastId}
+        userId={presence?.userId}
       />
     </div>
   );

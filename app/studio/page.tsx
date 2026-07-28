@@ -67,6 +67,12 @@ export default async function StudioPage() {
     }
   }
 
+  const { data: products } = await supabase
+    .from("products")
+    .select("id, name, price, stock, thumbnail_url")
+    .eq("host_id", profile!.id)
+    .order("created_at", { ascending: false });
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
       <header className="flex items-center justify-between gap-4">
@@ -92,6 +98,7 @@ export default async function StudioPage() {
           nickname: profile!.nickname,
         }}
         questionsByBroadcastId={questionsByBroadcastId}
+        products={products ?? []}
       />
     </main>
   );

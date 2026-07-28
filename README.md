@@ -12,7 +12,9 @@
 | 4 | Realtime 추상화 | ✅ |
 | 5 | IVS 채널 + VideoPlayer | ✅ |
 | 6 | 채팅 · 하트 · 질문 큐 | ✅ |
-| 7–11 | 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
+| 7 | 상품 배너 · 장바구니 | ✅ |
+| 8 | Toss 결제 · 웹훅 · 재고 | ✅ |
+| 9–11 | 보이스 · 스튜디오 마감 · README | ⏳ |
 
 결정 사항: [`DECISIONS.md`](./DECISIONS.md)
 
@@ -109,6 +111,14 @@ Ably 교체 시 `lib/realtime/factory.ts`의 구현체만 바꾸면 됩니다.
 4. 스튜디오에서 방송 생성 → OBS에 RTMPS URL + 스트림 키 입력 → 스튜디오에서 **라이브 시작** → `/live/{id}`에서 재생
 
 플레이어 WASM: `public/ivs/` (패키지 assets 복사본)
+
+## Toss Payments (Step 8)
+
+1. [Toss Payments 개발자센터](https://developers.tosspayments.com/)에서 테스트 키 발급
+2. `.env.local`에 `NEXT_PUBLIC_TOSS_CLIENT_KEY`, `TOSS_SECRET_KEY` 설정
+3. 성공/실패 URL: `/payments/success`, `/payments/fail`
+4. 웹훅: `/api/payments/webhook` (결제 완료 시 재고 차감 백업 경로)
+5. 테스트 카드로 배너 → 구매하기 → 위젯 결제 → 주문 `paid` + 재고 감소 확인
 
 ## 아키텍처 (목표)
 
