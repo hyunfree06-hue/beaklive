@@ -9,7 +9,7 @@
 | 1 | 프로젝트 셋업 (Next/TS/Tailwind/shadcn/Supabase 연결) | ✅ |
 | 2 | Supabase 스키마/RLS 마이그레이션 | ✅ |
 | 3 | Auth (이메일 + 카카오) | ✅ |
-| 4 | Realtime 추상화 | ⏳ |
+| 4 | Realtime 추상화 | ✅ |
 | 5–11 | IVS · 채팅 · 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
 
 결정 사항: [`DECISIONS.md`](./DECISIONS.md)
@@ -88,6 +88,16 @@ RPC: `apply_heart_batch`, `decrement_product_stock`
 3. Kakao 콘솔에도 동일 Redirect URI 등록 (`https://<project>.supabase.co/auth/v1/callback`)
 
 테스트: `/login`에서 회원가입(호스트) → `/studio` 접근. 시청자 계정은 스튜디오에서 홈으로 리다이렉트됩니다.
+
+## Realtime (Step 4)
+
+- 인터페이스: `lib/realtime/interface.ts`
+- Supabase 구현: `lib/realtime/supabase-client.ts` + `createRealtimeClient()`
+- 훅: `hooks/use-live-room-channel.ts`
+- 채널명: `live:{broadcastId}`
+- 이벤트: `LiveEvents` (`chat:message`, `heart:batch`, `banner:update`, …)
+
+Ably 교체 시 `lib/realtime/factory.ts`의 구현체만 바꾸면 됩니다.
 
 ## 아키텍처 (목표)
 

@@ -50,3 +50,15 @@ Rational defaults chosen while building. Update as decisions change.
 | Host gate | Middleware blocks `/studio` for anon + non-host roles | Defense in depth with RLS later |
 | Role at signup | Radio `viewer` \| `host` → `raw_user_meta_data.role` | Trigger copies into `profiles.role` |
 | Logged-in `/login` | Redirect home | Avoid double sessions UX |
+
+## 2026-07-29 — Step 4: Realtime abstraction
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Transport interface | `RealtimeClient` / `RealtimeChannel` in `lib/realtime/` | Spec: Ably-swappable later via factory only |
+| Implementation | Supabase Broadcast (`self: true`) + Presence | Spec; `self: true` enables optimistic local echo |
+| Channel name | `live:{broadcastId}` | One room per broadcast |
+| Event catalog | `LiveEvents` constants (`chat:message`, `heart:batch`, …) | Prevent string drift between host/viewer |
+| Heart batching | `HeartBatcher` 120ms flush, 30/sec cap | Spec rate-limit + coalesce bursts |
+| Chat spam | `MessageRateLimiter` 5 / 3s + `containsBannedWord` | Spec 욕설/스팸 필터 baseline |
+| React hook | `useLiveRoomChannel` | Subscribe/track/teardown lifecycle for live pages |
