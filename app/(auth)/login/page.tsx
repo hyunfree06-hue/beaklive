@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { AuthForms } from "@/components/auth/auth-forms";
 import {
   Card,
   CardContent,
@@ -14,27 +14,29 @@ export const metadata: Metadata = {
   title: "로그인",
 };
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: { error?: string };
+};
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-rose-50 via-background to-background px-4">
+    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-rose-50 via-background to-background px-4 py-10">
       <Card className="w-full max-w-md shadow-sm">
-        <CardHeader>
+        <CardHeader className="space-y-2">
+          <p className="text-sm font-semibold text-primary">Somgo Live</p>
           <CardTitle>로그인</CardTitle>
           <CardDescription>
-            이메일 · 카카오 로그인은 Step 3에서 연결됩니다. 지금은 라우트
-            셸만 준비되어 있습니다.
+            이메일 또는 카카오로 입장하세요. 호스트는 회원가입 시 역할을
+            선택하세요.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <Button disabled aria-disabled="true">
-            이메일로 계속하기
-          </Button>
-          <Button variant="outline" disabled aria-disabled="true">
-            카카오로 계속하기
-          </Button>
-          <Button asChild variant="ghost">
-            <Link href="/">홈으로</Link>
-          </Button>
+        <CardContent className="space-y-4">
+          <AuthForms errorCode={searchParams.error} />
+          <p className="text-center text-xs text-muted-foreground">
+            <Link href="/" className="underline-offset-4 hover:underline">
+              홈으로 돌아가기
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

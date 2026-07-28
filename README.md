@@ -8,7 +8,7 @@
 |------|------|------|
 | 1 | 프로젝트 셋업 (Next/TS/Tailwind/shadcn/Supabase 연결) | ✅ |
 | 2 | Supabase 스키마/RLS 마이그레이션 | ✅ |
-| 3 | Auth (이메일 + 카카오) | ⏳ |
+| 3 | Auth (이메일 + 카카오) | ✅ |
 | 4 | Realtime 추상화 | ⏳ |
 | 5–11 | IVS · 채팅 · 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
 
@@ -76,6 +76,18 @@ pnpm dlx supabase db push
 주요 테이블: `profiles`, `broadcasts`, `products`, `broadcast_products`, `chat_messages`, `hearts`, `broadcast_bans`, `carts`, `cart_items`, `orders`, `order_items`  
 RPC: `apply_heart_batch`, `decrement_product_stock`  
 호스트 전용 스트림키 뷰: `broadcast_host_credentials`
+
+## 인증 (Step 3)
+
+1. Supabase Dashboard → Authentication → Providers
+   - **Email** 활성화 (원하면 Confirm email 끄면 로컬이 편함)
+   - **Kakao** 활성화: [Kakao Developers](https://developers.kakao.com/) 앱의 REST API 키 / Client Secret 입력
+2. Redirect URLs에 추가:
+   - `http://localhost:3000/auth/callback`
+   - 프로덕션: `https://<domain>/auth/callback`
+3. Kakao 콘솔에도 동일 Redirect URI 등록 (`https://<project>.supabase.co/auth/v1/callback`)
+
+테스트: `/login`에서 회원가입(호스트) → `/studio` 접근. 시청자 계정은 스튜디오에서 홈으로 리다이렉트됩니다.
 
 ## 아키텍처 (목표)
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Radio, ShoppingBag, Video } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,11 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getCurrentProfile } from "@/lib/auth/session";
 import { getPublicEnv } from "@/lib/env";
 
-export default function HomePage() {
+export default async function HomePage() {
   const env = getPublicEnv();
   const supabaseConfigured = Boolean(env.supabaseUrl && env.supabaseAnonKey);
+  const profile = supabaseConfigured ? await getCurrentProfile().catch(() => null) : null;
 
   return (
     <main className="relative min-h-dvh overflow-hidden">
@@ -28,9 +31,17 @@ export default function HomePage() {
 
       <div className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-between px-5 py-8 sm:max-w-2xl sm:py-12">
         <header className="space-y-6">
-          <p className="text-sm font-medium tracking-wide text-primary">
-            LIVE COMMERCE
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium tracking-wide text-primary">
+              LIVE COMMERCE
+            </p>
+            {profile ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="max-w-[10rem] truncate">{profile.nickname}</span>
+                <SignOutButton />
+              </div>
+            ) : null}
+          </div>
           <div className="space-y-3">
             <h1 className="font-sans text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
               Somgo Live
@@ -41,12 +52,27 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/login">시작하기</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/studio">호스트 스튜디오</Link>
-            </Button>
+            {profile ? (
+              <>
+                {profile.role === "host" ? (
+                  <Button asChild size="lg">
+                    <Link href="/studio">스튜디오 열기</Link>
+                  </Button>
+                ) : null}
+                <Button asChild variant={profile.role === "host" ? "outline" : "default"} size="lg">
+                  <Link href="/live/demo">데모 라이브</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button asChild size="lg">
+                  <Link href="/login">시작하기</Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/studio">호스트 스튜디오</Link>
+                </Button>
+              </>
+            )}
           </div>
         </header>
 
@@ -74,7 +100,11 @@ export default function HomePage() {
         <footer className="mt-10 space-y-2 border-t border-border/60 pt-6 text-xs text-muted-foreground">
           <p>
             백엔드:{" "}
-            <span className={supabaseConfigured ? "text-emerald-600" : "text-amber-600"}>
+            <span
+              className={
+                supabaseConfigured ? "text-emerald-600" : "text-amber-600"
+              }
+            >
               {supabaseConfigured
                 ? "Supabase 환경변수 감지됨"
                 : ".env.local에 Supabase 키를 설정하세요"}

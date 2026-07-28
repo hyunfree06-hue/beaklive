@@ -40,4 +40,13 @@ Rational defaults chosen while building. Update as decisions change.
 | Stock RPC | `decrement_product_stock` security definer, grant to `service_role` only | Webhook path only; prevents client oversell |
 | Types source | Hand-written `lib/types/database.ts` + `pnpm db:types` for regeneration | Works without linked remote; regenerate against local after `db:reset` |
 | Storage | Public buckets `avatars`, `product-thumbnails`; path prefix = `auth.uid()` | Simple RLS folder ownership |
-| Realtime publication | Add `chat_messages`, `broadcast_products`, `broadcasts` | Fallback/postgres changes; primary path remains Broadcast (step 4) |
+## 2026-07-29 — Step 3: Auth
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Auth UI | Single `/login` with Tabs (signin/signup) + Kakao | Mobile-first; fewer routes |
+| Form state | React 18 `useFormState` + Server Actions | Matches Next 14 / React 18 stack (not React 19 `useActionState`) |
+| Kakao | Supabase Auth provider `kakao` via OAuth redirect `/auth/callback` | Spec; secrets live in Supabase dashboard, not Next.js |
+| Host gate | Middleware blocks `/studio` for anon + non-host roles | Defense in depth with RLS later |
+| Role at signup | Radio `viewer` \| `host` → `raw_user_meta_data.role` | Trigger copies into `profiles.role` |
+| Logged-in `/login` | Redirect home | Avoid double sessions UX |
