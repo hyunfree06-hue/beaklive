@@ -50,7 +50,7 @@ export function CheckoutSheet({
   async function ensureWidget(amount: number) {
     const clientKey = process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY;
     if (!clientKey) {
-      throw new Error("NEXT_PUBLIC_TOSS_CLIENT_KEY 미설정");
+      throw new Error("결제를 준비할 수 없습니다. 잠시 후 다시 시도해 주세요.");
     }
     const toss = await loadTossPayments(clientKey);
     const widgets = toss.widgets({ customerKey: userId ?? "guest" });

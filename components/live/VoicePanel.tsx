@@ -296,7 +296,7 @@ export function VoicePanel({
   if (!stageAvailable) {
     return (
       <div className={cn("rounded-xl border p-3 text-xs text-muted-foreground", className)}>
-        Real-Time Stage 미프로비저닝 — 보이스 비활성
+        이 방송에서는 보이스 기능을 사용할 수 없습니다
       </div>
     );
   }

@@ -37,6 +37,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local screenshots / tmp
+.tmp-shots/
+
 # supabase
 supabase/.branches
 supabase/.temp

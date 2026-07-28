@@ -86,7 +86,9 @@ export function LiveRoomShell({
             <p className="truncate text-sm font-semibold">{title}</p>
           </div>
           {error ? (
-            <p className="mt-1 text-xs text-amber-300">Realtime: {error}</p>
+            <p className="mt-1 text-xs text-amber-300" role="status">
+              연결이 불안정합니다. 잠시 후 다시 시도해 주세요.
+            </p>
           ) : null}
         </div>
         <p className="shrink-0 rounded-full bg-black/40 px-2.5 py-1 text-xs tabular-nums backdrop-blur">
