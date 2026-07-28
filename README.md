@@ -10,7 +10,8 @@
 | 2 | Supabase 스키마/RLS 마이그레이션 | ✅ |
 | 3 | Auth (이메일 + 카카오) | ✅ |
 | 4 | Realtime 추상화 | ✅ |
-| 5–11 | IVS · 채팅 · 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
+| 5 | IVS 채널 + VideoPlayer | ✅ |
+| 6–11 | 채팅 · 커머스 · 결제 · 보이스 · 스튜디오 · 마감 | ⏳ |
 
 결정 사항: [`DECISIONS.md`](./DECISIONS.md)
 
@@ -98,6 +99,15 @@ RPC: `apply_heart_batch`, `decrement_product_stock`
 - 이벤트: `LiveEvents` (`chat:message`, `heart:batch`, `banner:update`, …)
 
 Ably 교체 시 `lib/realtime/factory.ts`의 구현체만 바꾸면 됩니다.
+
+## AWS IVS (Step 5)
+
+1. IAM 사용자에 `ivs:*` (최소: CreateChannel, CreateStreamKey, DeleteChannel, GetStream) 및 Real-Time용 `ivs-realtime:CreateStage`, `CreateParticipantToken` 권한
+2. `.env.local`에 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION=ap-northeast-2` 설정
+3. Real-Time Stages가 서울 미지원이면 `AWS_IVS_REALTIME_REGION=us-east-1`
+4. 스튜디오에서 방송 생성 → OBS에 RTMPS URL + 스트림 키 입력 → 스튜디오에서 **라이브 시작** → `/live/{id}`에서 재생
+
+플레이어 WASM: `public/ivs/` (패키지 assets 복사본)
 
 ## 아키텍처 (목표)
 

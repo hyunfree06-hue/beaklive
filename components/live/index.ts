@@ -1,2 +1,3 @@
-/** Live room UI components — implemented in steps 5–9. */
-export {};
+/** Live room UI components. */
+export { VideoPlayer } from "@/components/live/VideoPlayer";
+export { LiveRoomShell } from "@/components/live/LiveRoomShell";

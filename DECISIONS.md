@@ -61,4 +61,14 @@ Rational defaults chosen while building. Update as decisions change.
 | Event catalog | `LiveEvents` constants (`chat:message`, `heart:batch`, …) | Prevent string drift between host/viewer |
 | Heart batching | `HeartBatcher` 120ms flush, 30/sec cap | Spec rate-limit + coalesce bursts |
 | Chat spam | `MessageRateLimiter` 5 / 3s + `containsBannedWord` | Spec 욕설/스팸 필터 baseline |
-| React hook | `useLiveRoomChannel` | Subscribe/track/teardown lifecycle for live pages |
+## 2026-07-29 — Step 5: IVS + VideoPlayer
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Channel type | STANDARD + `latencyMode: LOW` | Spec Low-Latency HLS (2–5s) |
+| Stage on create | Best-effort `CreateStage`; ignore region failures | Voice ready when realtime region supports it |
+| Player | `amazon-ivs-player` + WASM in `/public/ivs` | Official ABR + reconnect on ERROR |
+| Mobile aspect | `aspect-[9/16]` default, `sm:aspect-video` | Live commerce mobile-first |
+| Autoplay | muted autoplay | Browser autoplay policies |
+| Stream key UX | Host credentials view + studio card | Never exposed on public broadcast select |
+| Provision timing | On broadcast create (server action) + `/api/ivs/create-channel` retry | One-shot DX for hosts |
