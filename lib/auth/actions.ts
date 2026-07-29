@@ -54,7 +54,14 @@ export async function signInWithEmail(
     };
   }
 
-  redirect("/");
+  const nextRaw = formData.get("next");
+  const next =
+    typeof nextRaw === "string" &&
+    nextRaw.startsWith("/") &&
+    !nextRaw.startsWith("//")
+      ? nextRaw
+      : "/";
+  redirect(next);
 }
 
 export async function signUpWithEmail(
@@ -106,14 +113,21 @@ export async function signUpWithEmail(
   };
 }
 
-export async function signInWithKakao(): Promise<void> {
+export async function signInWithKakao(formData: FormData): Promise<void> {
   const { appUrl } = getPublicEnv();
   const supabase = createClient();
+  const nextRaw = formData.get("next");
+  const next =
+    typeof nextRaw === "string" &&
+    nextRaw.startsWith("/") &&
+    !nextRaw.startsWith("//")
+      ? nextRaw
+      : "/";
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "kakao",
     options: {
-      redirectTo: `${appUrl}/auth/callback?next=/`,
+      redirectTo: `${appUrl}/auth/callback?next=${encodeURIComponent(next)}`,
       skipBrowserRedirect: true,
     },
   });
@@ -130,5 +144,5 @@ export async function signInWithKakao(): Promise<void> {
 export async function signOut(): Promise<void> {
   const supabase = createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }

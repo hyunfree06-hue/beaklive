@@ -33,7 +33,13 @@ function FieldError({ errors }: { errors?: string[] }) {
   );
 }
 
-export function AuthForms({ errorCode }: { errorCode?: string }) {
+export function AuthForms({
+  errorCode,
+  next = "/",
+}: {
+  errorCode?: string;
+  next?: string;
+}) {
   const [signInState, signInAction] = useFormState(
     signInWithEmail,
     initialState,
@@ -42,6 +48,8 @@ export function AuthForms({ errorCode }: { errorCode?: string }) {
     signUpWithEmail,
     initialState,
   );
+  const safeNext =
+    next.startsWith("/") && !next.startsWith("//") ? next : "/";
 
   return (
     <div className="space-y-6">
@@ -62,6 +70,7 @@ export function AuthForms({ errorCode }: { errorCode?: string }) {
 
         <TabsContent value="signin">
           <form action={signInAction} className="space-y-4">
+            <input type="hidden" name="next" value={safeNext} />
             <div className="space-y-2">
               <Label htmlFor="signin-email">이메일</Label>
               <Input
@@ -94,7 +103,6 @@ export function AuthForms({ errorCode }: { errorCode?: string }) {
             <SubmitButton label="이메일로 로그인" />
           </form>
         </TabsContent>
-
         <TabsContent value="signup">
           <form action={signUpAction} className="space-y-4">
             <div className="space-y-2">
@@ -182,6 +190,7 @@ export function AuthForms({ errorCode }: { errorCode?: string }) {
       </div>
 
       <form action={signInWithKakao}>
+        <input type="hidden" name="next" value={safeNext} />
         <Button type="submit" variant="outline" className="w-full">
           카카오로 계속하기
         </Button>

@@ -10,10 +10,8 @@ import {
   Video,
 } from "lucide-react";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PhoneMockup } from "@/components/landing/phone-mockup";
 import { Button } from "@/components/ui/button";
-import type { Profile } from "@/lib/types";
 
 const SHOWCASES = [
   {
@@ -156,7 +154,7 @@ function Heart({ className }: { className?: string }) {
   );
 }
 
-export function LandingPage({ profile }: { profile: Profile | null }) {
+export function LandingPage() {
   const reduce = useReducedMotion();
 
   return (
@@ -183,23 +181,9 @@ export function LandingPage({ profile }: { profile: Profile | null }) {
           Somgo Live
         </Link>
         <nav className="flex items-center gap-2 text-sm">
-          {profile ? (
-            <>
-              <span className="hidden max-w-[8rem] truncate text-zinc-500 sm:inline">
-                {profile.nickname}
-              </span>
-              {profile.role === "host" ? (
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/studio">스튜디오</Link>
-                </Button>
-              ) : null}
-              <SignOutButton />
-            </>
-          ) : (
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/login">로그인</Link>
-            </Button>
-          )}
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/login">로그인</Link>
+          </Button>
         </nav>
       </header>
 
@@ -229,59 +213,24 @@ export function LandingPage({ profile }: { profile: Profile | null }) {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            {profile ? (
-              <>
-                {profile.role === "host" ? (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-12 rounded-full px-7 shadow-lg shadow-rose-900/20 transition-transform hover:scale-[1.03] hover:shadow-xl hover:shadow-rose-900/25"
-                  >
-                    <Link href="/studio">
-                      스튜디오 열기
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="h-12 rounded-full px-7 shadow-lg shadow-rose-900/20 transition-transform hover:scale-[1.03]"
-                  >
-                    <Link href="/login">시작하기</Link>
-                  </Button>
-                )}
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-full border-zinc-300 bg-white/80 px-7 transition-transform hover:scale-[1.03] hover:shadow-md"
-                >
-                  <Link href="/studio">호스트 스튜디오</Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-12 rounded-full px-7 shadow-lg shadow-rose-900/20 transition-transform hover:scale-[1.03] hover:shadow-xl hover:shadow-rose-900/25"
-                >
-                  <Link href="/login">
-                    시작하기
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-12 rounded-full border-zinc-300 bg-white/80 px-7 transition-transform hover:scale-[1.03] hover:shadow-md"
-                >
-                  <Link href="/studio">호스트 스튜디오</Link>
-                </Button>
-              </>
-            )}
+            <Button
+              asChild
+              size="lg"
+              className="h-12 rounded-full px-7 shadow-lg shadow-rose-900/20 transition-transform hover:scale-[1.03] hover:shadow-xl hover:shadow-rose-900/25"
+            >
+              <Link href="/login">
+                시작하기
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 rounded-full border-zinc-300 bg-white/80 px-7 transition-transform hover:scale-[1.03] hover:shadow-md"
+            >
+              <Link href="/login?next=/studio">호스트 스튜디오</Link>
+            </Button>
           </div>
         </motion.div>
 
@@ -454,7 +403,7 @@ export function LandingPage({ profile }: { profile: Profile | null }) {
               size="lg"
               className="h-12 rounded-full bg-white px-8 text-rose-900 shadow-lg transition-transform hover:scale-[1.03] hover:bg-rose-50"
             >
-              <Link href={profile ? "/studio" : "/login"}>
+              <Link href="/login?next=/studio">
                 지금 시작하기
                 <ArrowRight className="size-4" />
               </Link>
